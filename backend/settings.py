@@ -128,7 +128,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+STATIC_ROOT = '/app/static'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -207,6 +207,10 @@ else:
     CSRF_COOKIE_HTTPONLY = True
     CSRF_COOKIE_SAMESITE = 'Strict'
 
+# Security Settings
+SECURE_CROSS_ORIGIN_OPENER_POLICY = None
+
+
 # CORS Settings
 if DEBUG:
     CORS_ALLOWED_ORIGINS = [
@@ -247,12 +251,17 @@ else:
     ]
 
 # CSRF Settings
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='http://localhost:3000,http://127.0.0.1:3000',
+                              cast=lambda v: [s.strip() for s in v.split(',')])
+
+# CORS Settings
+CORS_ALLOW_ALL_ORIGINS = config('CORS_ORIGIN_ALLOW_ALL', default=False, cast=bool)
+
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS.extend([
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ])
 
 # Spectacular Settings
 SPECTACULAR_SETTINGS = {
